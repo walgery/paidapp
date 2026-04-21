@@ -1,0 +1,68 @@
+# 推送形如 v1.0.0 的 tag 时，构建自包含 Windows x64 的 AuthApi 与 DesktopClient，
+# 并作为 GitHub Release 资源上传。
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish AuthApi (self-contained)
+        run: |
+          dotnet publish src/AuthApi/AuthApi.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/AuthApi
+
+      - name: Publish DesktopClient (self-contained)
+        run: |
+          dotnet publish src/DesktopClient/DesktopClient.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None -p:DebugSymbols=false `
+            -o publish/DesktopClient
+
+      - name: Copy packaging extras into publish folders
+        shell: pwsh
+        run: |
+          Copy-Item -Force "packaging/AuthApi/start-server.cmd" "publish/AuthApi/"
+          Copy-Item -Force "packaging/AuthApi/README.txt" "publish/AuthApi/"
+          Copy-Item -Force "packaging/DesktopClient/README.txt" "publish/DesktopClient/"
+
+      - name: Zip artifacts
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "publish/AuthApi/*" -DestinationPath "AuthApi-win-x64-self-contained.zip" -Force
+          Compress-Archive -Path "publish/DesktopClient/*" -DestinationPath "DesktopClient-win-x64-self-contained.zip" -Force
+          Get-Item *.zip | Select-Object Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 2) } }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            AuthApi-win-x64-self-contained.zip
+            DesktopClient-win-x64-self-contained.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

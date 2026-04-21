@@ -1,0 +1,21 @@
+<UserControl x:Class="DesktopClient.Views.ActivationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="32" MaxWidth="520">
+        <TextBlock Text="Activation center" FontSize="24" FontWeight="SemiBold" />
+        <TextBlock Margin="0,4,0,16" Foreground="#666"
+                   Text="Enter your activation code to bind a Pro license to this account." />
+
+        <TextBlock Text="Activation code" />
+        <TextBox Margin="0,4,0,16" Text="{Binding ActivationCode, UpdateSourceTrigger=PropertyChanged}" />
+
+        <Button Content="Redeem" Width="140" HorizontalAlignment="Left"
+                Command="{Binding RedeemActivationCodeCommand}"
+                IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+
+        <TextBlock Margin="0,16,0,0" Text="{Binding Status}" TextWrapping="Wrap" Foreground="#334" />
+
+        <TextBlock Margin="0,32,0,0" Foreground="#888"
+                   Text="Dev tip: TEST-PRO-2026-0001 and TEST-PRO-2026-0002 are seeded by the API for local testing." />
+    </StackPanel>
+</UserControl>

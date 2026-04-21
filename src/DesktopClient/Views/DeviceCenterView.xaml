@@ -1,0 +1,47 @@
+<UserControl x:Class="DesktopClient.Views.DeviceCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="32" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Device center" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,16" Foreground="#666" TextWrapping="Wrap"
+                       Text="Remove old devices you no longer use. If an old device is broken, revoke it here to free a slot for a new one." />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="Refresh" Width="120" Command="{Binding LoadCommand}" />
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,12,0,0" Text="{Binding Status}" TextWrapping="Wrap" Foreground="#334" />
+
+        <ItemsControl ItemsSource="{Binding Devices}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#ccc" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding DeviceName}" />
+                                <TextBlock Foreground="#888">
+                                    <Run Text="installation_id: " />
+                                    <Run Text="{Binding InstallationId}" />
+                                </TextBlock>
+                                <TextBlock Foreground="#888">
+                                    <Run Text="last seen: " />
+                                    <Run Text="{Binding LastSeenAt}" />
+                                </TextBlock>
+                                <TextBlock Foreground="#d14" Visibility="{Binding IsRevoked, Converter={StaticResource BoolToVis}}"
+                                           Text="Revoked" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Revoke" Width="100"
+                                    Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding DeviceId}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </DockPanel>
+</UserControl>
